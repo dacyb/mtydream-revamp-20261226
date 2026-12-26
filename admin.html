@@ -170,6 +170,36 @@ th,td{padding:10px 11px}
     <div style="font-size:12px;color:#888;margin-top:8px">提示：用 QQ/163 邮箱需先在网页版「设置→账户→开启POP3/SMTP」拿 16 位授权码。未配置邮箱时请保持关闭状态，网站用滑块做人机验证即可正常使用。</div>
 </div>
 
+<!-- 钉钉通知 -->
+<div class="card" id="cardDingtalk" style="display:none">
+    <h3>钉钉通知 <span class="tag tag-wait" id="dtState">未配置</span></h3>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <input type="text" id="dtToken" placeholder="Access Token 或整串 Webhook 地址（留空=不修改）" style="flex:1;min-width:300px">
+        <input type="password" id="dtSecret" placeholder="加签密钥 SEC 开头（留空=不修改）" style="flex:1;min-width:260px">
+    </div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+        <input type="text" id="dtKeyword" placeholder="安全关键词，如 mtydream" style="width:220px">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="checkbox" id="dtEnabled" style="width:auto">启用站内自动推送</label>
+    </div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px;padding:10px 12px;background:#f7f9fc;border-radius:10px">
+        <span style="font-size:13px;color:#667085;align-self:center">推送哪些事件：</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="checkbox" id="dtEvUpload" style="width:auto">有人上传</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="checkbox" id="dtEvRegister" style="width:auto">新用户注册</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="checkbox" id="dtEvLogin" style="width:auto">有人登录</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="checkbox" id="dtEvLog" style="width:auto">站点日志（后台改动 · 上下线 · 改密等）</label>
+    </div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button class="btn" onclick="saveDt()">保存钉钉设置</button>
+        <button class="btn btn-gray" onclick="testDt()">发送测试消息</button>
+        <button class="btn btn-gray" onclick="loadDtLog()">刷新记录</button>
+        <span id="dtMsg" style="font-size:13px;color:#667085"></span>
+    </div>
+    <div id="dtLogBox" style="margin-top:12px"></div>
+    <div style="font-size:12px;color:#98a2b3;margin-top:8px;line-height:1.7">
+        安全设置推荐勾「加签」，把 SEC 密钥填到上面即可，任何内容都能发；只填关键词则正文会自动带上关键词。每分钟最多推 12 条站点日志，防止刷屏。完整控制台与接口 key 在 <a href="dingtalk.php" target="_blank" style="color:#1d4ed8">dingtalk.php</a>。
+    </div>
+</div>
+
 <!-- 人机验证 -->
 <div class="card" id="cardCaptcha">
     <h3>人机验证</h3>
@@ -513,6 +543,96 @@ async function saveMailSettings(){
         smtp_fromname:document.getElementById("smtpFromname").value});
     const r = await adminFetch(API,{method:"POST",body, cache:'no-store'});
     const d = await r.json(); toast(d.msg, d.code===1?'ok':'err');
+}
+/* ---------- 钉钉通知（合并自 dingtalk.php） ---------- */
+function dtMsg(t, ok){
+    const el = document.getElementById("dtMsg");
+    if(!el) return;
+    el.style.color = ok ? "#067647" : (t ? "#b42318" : "#667085");
+    el.innerText = t || "";
+}
+async function loadDt(){
+    const card = document.getElementById("cardDingtalk");
+    if(!card) return;
+    card.style.display = "";
+    try{
+        const s = await (await fetch("dingtalk.php?act=status&t=" + T(), {cache:'no-store'})).json();
+        if(!s.ok) return;
+        const d = s.data;
+        document.getElementById("dtEnabled").checked = !!d.enabled;
+        document.getElementById("dtKeyword").value = d.keyword || "";
+        const ev = d.events || {};
+        document.getElementById("dtEvUpload").checked = !!ev.upload;
+        document.getElementById("dtEvRegister").checked = !!ev.register;
+        document.getElementById("dtEvLogin").checked = !!ev.login;
+        document.getElementById("dtEvLog").checked = !!ev.log;
+        const st = document.getElementById("dtState");
+        st.className = "tag " + (d.configured ? "tag-ok" : "tag-wait");
+        st.textContent = d.configured ? (d.has_secret ? "已接入 · 加签" : "已接入 · 关键词") : "未配置";
+    }catch(e){}
+}
+async function saveDt(){
+    const p = {};
+    const t = document.getElementById("dtToken").value.trim();
+    const sc = document.getElementById("dtSecret").value.trim();
+    if(t) p.token = t;
+    if(sc) p.secret = sc;
+    p.keyword = document.getElementById("dtKeyword").value.trim();
+    p.enabled = document.getElementById("dtEnabled").checked;
+    p.events = {
+        upload: document.getElementById("dtEvUpload").checked,
+        register: document.getElementById("dtEvRegister").checked,
+        login: document.getElementById("dtEvLogin").checked,
+        log: document.getElementById("dtEvLog").checked
+    };
+    if(!t && !sc && !p.keyword){
+        dtMsg("请至少填写 Access Token、加签密钥或关键词中的一项（三项都空会把配置清空）", false);
+        return;
+    }
+    dtMsg("正在保存…", true);
+    try{
+        const r = await fetch("dingtalk.php?act=config", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p)});
+        const d = await r.json();
+        if(d.ok){
+            toast("钉钉设置已保存", "ok");
+            dtMsg("已保存", true);
+            document.getElementById("dtToken").value = "";
+            document.getElementById("dtSecret").value = "";
+            loadDt();
+        } else {
+            toast(d.msg || "保存失败", "err");
+            dtMsg(d.msg || "保存失败", false);
+        }
+    }catch(e){ dtMsg("保存失败：" + e.message, false); }
+}
+async function testDt(){
+    dtMsg("正在发送…", true);
+    try{
+        const d = await (await fetch("dingtalk.php?act=test&t=" + T(), {cache:'no-store'})).json();
+        toast(d.msg || (d.ok ? "发送成功" : "发送失败"), d.ok ? "ok" : "err");
+        dtMsg(d.ok ? "已发送，去群里看看" : ("失败：" + (d.errmsg || d.msg)), d.ok);
+        if(d.ok) loadDtLog();
+    }catch(e){ dtMsg("发送失败：" + e.message, false); }
+}
+async function loadDtLog(){
+    const box = document.getElementById("dtLogBox");
+    if(!box) return;
+    try{
+        const d = await (await fetch("dingtalk.php?act=log&t=" + T(), {cache:'no-store'})).json();
+        const arr = (d.list || []).slice(0, 6);
+        if(!arr.length){ box.innerHTML = '<div style="font-size:12.5px;color:#98a2b3">还没有发送记录</div>'; return; }
+        let h = '<div style="font-size:12px;color:#98a2b3;margin-bottom:6px">最近 6 条发送记录</div>';
+        arr.forEach(function(x){
+            const ok = x.ok;
+            const t = String(x.text || '').split('\n')[0];
+            h += '<div style="display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid #f4f5f7">'
+               + '<span style="color:#98a2b3;font-size:12px;white-space:nowrap">' + (x.time || '') + '</span>'
+               + '<span style="font-size:12.5px;color:#475467;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t + '</span>'
+               + '<span class="tag ' + (ok ? 'tag-ok' : 'tag-dis') + '">' + (ok ? '成功' : '失败') + '</span>'
+               + '</div>';
+        });
+        box.innerHTML = h;
+    }catch(e){}
 }
 async function loadCaptchaMode(){
     try{
@@ -952,7 +1072,7 @@ async function messageReply(id){
                 if(hasPerm('notice')) await loadNotices();
                 if(hasPerm('code'))   await loadCodes();
                 if(hasPerm('log'))    await loadLogs();
-                if(hasPerm('mail'))   { await loadMailSettings(); await loadCaptchaMode(); }
+                if(hasPerm('mail'))   { await loadMailSettings(); await loadCaptchaMode(); await loadDt(); }
                 if(hasPerm('report')) { await loadReports(); await loadMessages(); }
                 if(hasPerm('invite')) await loadInvites();
             }catch(e){
