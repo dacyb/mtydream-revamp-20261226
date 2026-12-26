@@ -3,6 +3,7 @@
 // 管理员接口：统计/用户/审核/置顶/通知/网盘名/兑换码/清空回收站/日志
 // 仅超级管理员（is_admin=true）可用
 // ==========================================
+ini_set('session.gc_maxlifetime', 2592000);
 session_start();
 header("Content-Type:application/json;charset=utf-8");
 

@@ -55,6 +55,9 @@ body{min-height:100vh;background:radial-gradient(720px 430px at 12% -5%,rgba(110
 .link a{color:var(--pri);text-decoration:none;font-weight:600}
 .link a:hover{text-decoration:underline}
 .hint{font-size:12px;color:#9aa3b8;margin:6px 2px 0;line-height:1.5}
+.remember{display:flex;align-items:center;gap:9px;margin:2px 2px 4px;font-size:13.5px;color:#475467;cursor:pointer;user-select:none;line-height:1.4}
+.remember input{width:16px;height:16px;accent-color:var(--pri);cursor:pointer;flex:none;margin:0}
+.remember em{font-style:normal;font-size:12px;color:#9aa3b8}
 .err{color:#ff5555;font-size:13px;text-align:center;margin-top:12px;min-height:20px;font-weight:600}
 footer{margin-top:26px;padding:16px 0;text-align:center;color:#9aa3b8;font-size:13px;width:100%;max-width:420px}
 footer a{color:#9aa3b8;text-decoration:none;margin:0 8px}
@@ -123,6 +126,7 @@ footer a:hover{color:var(--pri)}
                 <div class="hint">输入用户名或邮箱即可，验证码会发送到该账号绑定的邮箱</div>
             </div>
             <div class="siyi-captcha" data-width="320"></div>
+            <label class="remember" for="remember"><input type="checkbox" id="remember" checked><span>30 天免登录</span><em>公共电脑请取消勾选</em></label>
             <div class="err" id="err"></div>
             <button class="btn" id="loginBtn">登 录</button>
             <div class="link">
@@ -152,6 +156,7 @@ footer a:hover{color:var(--pri)}
 <script src="captcha.js?v=20261225"></script>
 <script>
 let mailOn = true;
+try{ if(localStorage.getItem("mtRemember") === "0") document.getElementById("remember").checked = false; }catch(e){}
 function setBtnLoading(btn, on, text){
     if(!btn) return;
     if(on){
@@ -244,9 +249,12 @@ async function login(capToken){
     setBtnLoading(btn, true, "处理中…");
     const err = document.getElementById("err");
     try{
-        const r = await fetch("api_auth.php",{method:"POST",body:new URLSearchParams({act:"login",user:u,pwd:p,code:c,captcha:capToken})});
+        const r = await fetch("api_auth.php",{method:"POST",body:new URLSearchParams({act:"login",user:u,pwd:p,code:c,captcha:capToken,remember:document.getElementById("remember").checked?"1":"0"})});
         const d = await r.json();
-        if(d.code===1){ location.href="home.html"; }
+        if(d.code===1){
+            try{ localStorage.setItem("mtRemember", document.getElementById("remember").checked?"1":"0"); }catch(e){}
+            location.href="home.html";
+        }
         else{ showErr(d.msg); setBtnLoading(btn, false); if(window.captchaReset) captchaReset(); }
     }catch(err){
         showErr("网络异常，请重试"); setBtnLoading(btn, false);

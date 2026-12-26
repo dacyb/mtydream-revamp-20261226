@@ -2,21 +2,13 @@
 // ==========================================
 // 认证接口：注册 / 登录 / 邮箱验证码 / 找回账号 / 兑换VIP
 // ==========================================
+// 会话数据保留 30 天：配合登录时勾选「30 天免登录」的持久 Cookie
+ini_set('session.gc_maxlifetime', 2592000);
+ini_set('session.use_strict_mode', 0);
 session_start();
 // 关闭错误/警告输出，避免污染 JSON 响应
 error_reporting(0);
 ini_set('display_errors', '0');
-// 客户端设备类型：私人设备持久会话 30 天，公共设备会话 Cookie 关闭即失效
-if (isset($_SESSION['device_type'])) {
-    $sessionLife = $_SESSION['device_type'] === 'private' ? 30 * 86400 : 0;
-    session_set_cookie_params([
-        'lifetime' => $sessionLife,
-        'path'     => '/',
-        'httponly' => true,
-        'secure'   => !empty($_SERVER['HTTPS']),
-        'samesite' => 'Lax',
-    ]);
-}
 header("Content-Type:application/json;charset=utf-8");
 @require_once __DIR__ . '/dt-lib.php';   // 钉钉通知库
 
@@ -604,7 +596,18 @@ if ($act === 'login') {
                     'is_admin'   => !empty($u['is_admin']),
                     'vip_expire' => intval($u['vip_expire'] ?? 0)
                 ];
-                $_SESSION['device_type'] = ($_POST['device_type'] ?? 'private') === 'public' ? 'public' : 'private';
+                // 免登录偏好：勾选则发 30 天持久 Cookie，否则会话级（关浏览器即失效）
+                $remember = !empty($_POST['remember']);
+                $_SESSION['device_type'] = $remember ? 'private' : 'public';
+                @session_regenerate_id(true);   // 登录成功后换新会话 ID，防会话固定
+                $ckp = session_get_cookie_params();
+                setcookie(session_name(), session_id(), [
+                    'expires'  => $remember ? time() + 30 * 86400 : 0,
+                    'path'     => $ckp['path'] ?: '/',
+                    'httponly' => true,
+                    'secure'   => !empty($_SERVER['HTTPS']),
+                    'samesite' => 'Lax',
+                ]);
                 @dt_notify('login', '有人登录了网盘：' . $u['username'] . "\n" . '时间：' . date('Y-m-d H:i:s'));
                 exit(json_encode(['code' => 1, 'msg' => '登录成功']));
             } else {
@@ -747,6 +750,13 @@ if ($act === 'logout') {
     }
     unset($_SESSION['user']);
     unset($_SESSION['device_type']);
+    // 主动退出：连同「30 天免登录」的持久 Cookie 一起清掉
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'] ?: '/', $p['domain'] ?? '', !empty($_SERVER['HTTPS']), true);
+    }
+    @session_destroy();
     exit(json_encode(['code' => 1, 'msg' => '已退出']));
 }
 

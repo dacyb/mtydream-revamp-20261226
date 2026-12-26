@@ -1,5 +1,6 @@
 <?php
 /* 钉钉群机器人 · 控制台 + HTTP 接口  |  需管理员登录后打开 */
+ini_set('session.gc_maxlifetime', 2592000);
 @session_start();
 header('X-Robots-Tag: noindex, nofollow');
 require_once __DIR__ . '/dt-lib.php';
