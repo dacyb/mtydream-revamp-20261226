@@ -2,315 +2,231 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>mtydream 共享云盘 · 安全便捷的个人云存储</title>
-<meta name="description" content="mtydream 共享云盘：文件上传下载、链接分享、提取码时效可控、账号加密，安全便捷的个人文件存储与分享平台。">
-<link rel="icon" type="image/svg+xml" href="favicon.png?v=20261222">
-<link rel="shortcut icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mtydream 共享云盘 · 把文件存进云端</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="theme.css?v=20261226c">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-html{scroll-behavior:smooth}
-body{min-height:100vh;background:radial-gradient(720px 400px at 12% -5%,rgba(110,195,255,.18),transparent 60%),radial-gradient(600px 380px at 92% 8%,rgba(79,124,255,.13),transparent 60%),linear-gradient(160deg,#eaf1ff 0%,#f6f8ff 45%,#eef4ff 100%);color:#333;overflow-x:hidden}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+:root{
+  --bg:#F6F6F3;--surface:#FCFCFB;--fill:#F1F1ED;--ink:#1A1B1A;--ink-2:#55565B;--ink-3:#8A8A90;
+  --line:#E8E7E1;--line-2:#D8D7D0;--pri:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
 
-/* 顶栏 */
-header.nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.brand .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(79,124,255,.35)}
-.brand .logo img{width:100%;height:100%;object-fit:cover;display:block}
-.brand h2{font-size:18px;color:#1e2a4a;letter-spacing:.5px}
-.nav-links{display:flex;gap:18px;align-items:center}
-.nav-links a{color:#55607a;text-decoration:none;font-size:14px}
-.nav-links a:hover{color:#4f7cff}
-.nav-login{padding:8px 16px;border-radius:10px;background:#fff;border:1px solid #c9d8ff;color:#4f7cff!important;font-weight:600}
-.nav-login:hover{background:#f0f5ff}
+/* ---------- 骨架：左侧常驻竖栏 + 右侧滚动正文 ---------- */
+.wrap{display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%);max-width:1440px;margin:0 auto}
 
-/* Hero */
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 0 24px}
-.hero .tag{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6edff;border-radius:30px;padding:7px 16px;font-size:13px;color:#4f7cff;margin-bottom:22px;box-shadow:0 2px 10px rgba(79,124,255,.08)}
-.hero h1{font-size:42px;line-height:1.25;color:#1e2a4a;letter-spacing:.5px;margin-bottom:18px}
-.hero h1 em{font-style:normal;background:linear-gradient(135deg,#4f7cff,#6ec3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.sub{font-size:16px;color:#55607a;line-height:1.9;margin-bottom:30px;max-width:460px}
-.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:15px 32px;border:none;border-radius:50px;background:linear-gradient(135deg,#4f7cff,#6ec3ff);color:#fff;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 8px 22px rgba(79,124,255,.35);transition:.2s}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(79,124,255,.42)}
-.btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:15px 28px;border-radius:50px;background:#fff;border:1px solid #d4e0ff;color:#4f7cff;font-size:15px;font-weight:600;text-decoration:none;transition:.2s}
-.btn-ghost:hover{background:#f0f5ff}
+.rail{
+  position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:52px 48px 40px 56px;
+  border-right:1px solid var(--line);
+}
+.rail-top .logo{height:40px;width:auto;display:block;margin-bottom:44px}
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:20px}
+.rail h1{margin:0 0 22px;font-size:clamp(30px,3.3vw,46px);line-height:1.1;letter-spacing:-.04em;font-weight:800}
+.rail h1 em{font-style:normal;color:var(--pri)}
+.rail p{margin:0;font-size:15px;line-height:1.85;color:var(--ink-2);max-width:34em}
 
-/* 能力标签条 */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:10px 0 30px}
-.stat{background:#fff;border:1px solid #eef2ff;border-radius:16px;padding:18px 16px;text-align:center;box-shadow:0 4px 16px rgba(79,124,255,.06)}
-.stat .si{font-size:22px;margin-bottom:6px}
-.stat b{display:block;font-size:14px;color:#2b3a67}
-.stat span{font-size:12px;color:#9aa3b8}
+.rail-bottom{margin-top:40px}
+.rail-bottom .btn-primary{display:inline-flex;align-items:center;height:48px;padding:0 26px;border-radius:9px;
+  background:var(--ink);color:#fff;font-size:15px;font-weight:600;text-decoration:none;letter-spacing:.02em;
+  transition:background-color .16s ease,transform .09s ease}
+.rail-bottom .btn-primary:hover{background:#000}
+.rail-bottom .btn-primary:active{transform:translateY(1px) scale(.995)}
+.rail-links{display:flex;gap:20px;align-items:center;margin-top:18px;font-size:13.5px}
+.rail-links a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;transition:color .16s,border-color .16s}
+.rail-links a:hover{color:var(--ink);border-color:var(--line-2)}
+.rail-meta{margin-top:34px;font-size:11.5px;color:var(--ink-3);letter-spacing:.02em}
 
-/* 预览卡 */
-.preview{background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(79,124,255,.18);border:1px solid #eef2ff;overflow:hidden}
-.preview-bar{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #f0f3fa}
-.preview-bar .dot{width:11px;height:11px;border-radius:50%}
-.preview-bar .d1{background:#ff6b6b}.preview-bar .d2{background:#ffc94d}.preview-bar .d3{background:#2fbf71}
-.preview-bar .title{margin-left:8px;font-size:13px;color:#8b95ad}
-.preview-body{padding:22px 20px}
-.pv-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #f0f3fa;border-radius:12px;margin-bottom:10px;background:#fff}
-.pv-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#e8f0ff,#dceaff);display:flex;align-items:center;justify-content:center;font-size:17px}
-.pv-meta{flex:1}
-.pv-meta b{display:block;font-size:14px;color:#2b3a67}
-.pv-meta span{font-size:12px;color:#9aa3b8}
-.pv-tag{font-size:11px;color:#2fbf71;background:#eafaf1;border-radius:6px;padding:3px 9px}
-.pv-upload{border:2px dashed #c5d4ff;padding:22px;text-align:center;border-radius:14px;background:linear-gradient(180deg,#f8faff,#f0f5ff);color:#5a6c9e;font-size:14px}
+/* ---------- 右栏 ---------- */
+.flow{padding:64px 56px 0 60px}
+.sec{margin-bottom:92px}
+.sec:last-of-type{margin-bottom:64px}
+.sec-head{display:grid;grid-template-columns:52px 1fr;gap:0 8px;align-items:baseline;padding-bottom:26px}
+.sec-head .num{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink-3);font-variant-numeric:tabular-nums;padding-top:6px}
+.sec-head h2{margin:0;font-size:26px;line-height:1.25;letter-spacing:-.03em;font-weight:800}
+.sec-head p{grid-column:2;margin:10px 0 0;font-size:14.5px;color:var(--ink-2);line-height:1.7;max-width:30em}
 
-/* 通用区块 */
-.section{padding:50px 0}
-.sec-head{text-align:center;margin-bottom:34px}
-.sec-head .be{font-size:13px;color:#4f7cff;font-weight:600;letter-spacing:1px}
-.sec-head h2{font-size:28px;color:#1e2a4a;margin:8px 0 10px}
-.sec-head p{color:#55607a;font-size:15px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.card{background:#fff;border:1px solid #eef2ff;border-radius:18px;padding:26px 24px;box-shadow:0 4px 20px rgba(79,124,255,.08);transition:.2s}
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(79,124,255,.14)}
-.card .ci{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#4f7cff,#6ec3ff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px;box-shadow:0 6px 16px rgba(79,124,255,.3)}
-.card h3{font-size:17px;color:#2b3a67;margin-bottom:10px}
-.card p{font-size:14px;color:#55607a;line-height:1.8}
+/* 功能：编号行，不是卡片 */
+.feat{list-style:none;margin:0;padding:0}
+.feat li{
+  display:grid;grid-template-columns:52px 1fr;gap:0 8px;
+  padding:22px 16px 22px 0;border-top:1px solid var(--line);
+  margin:0 -16px;padding-left:16px;border-radius:0 8px 8px 0;
+  transition:background-color .18s ease;
+}
+.feat li:last-child{border-bottom:1px solid var(--line)}
+.feat li:hover{background:#FBFBF8}
+.feat .n{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink-3);font-variant-numeric:tabular-nums;padding-top:5px;transition:color .18s}
+.feat li:hover .n{color:var(--pri)}
+.feat h3{margin:0 0 6px;font-size:17px;font-weight:700;letter-spacing:-.015em}
+.feat p{margin:0;font-size:14.5px;line-height:1.75;color:var(--ink-2);max-width:36em}
 
-/* 三步流程 */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.step{background:#fff;border:1px solid #eef2ff;border-radius:18px;padding:28px 24px;position:relative;box-shadow:0 4px 20px rgba(79,124,255,.08)}
-.step .no{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#6ec3ff);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.step h3{font-size:17px;color:#2b3a67;margin-bottom:8px}
-.step p{font-size:14px;color:#55607a;line-height:1.8}
+/* 三步：横向数字 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid var(--line);padding-top:26px}
+.steps .no{font-size:32px;font-weight:800;letter-spacing:-.04em;color:var(--line-2);font-variant-numeric:tabular-nums;line-height:1}
+.steps h3{margin:14px 0 7px;font-size:15.5px;font-weight:700}
+.steps p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
 
-/* 安全亮点带 */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;background:#fff;border:1px solid #eef2ff;border-radius:24px;padding:38px 34px;box-shadow:0 10px 30px rgba(79,124,255,.08)}
-.split h3{font-size:22px;color:#1e2a4a;margin-bottom:14px}
-.split p{font-size:15px;color:#55607a;line-height:1.9;margin-bottom:18px}
-.split ul{list-style:none;display:grid;gap:12px}
-.split li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#3d4a6e}
-.split li .ck{color:#2fbf71;font-weight:800}
-.split-art{background:linear-gradient(135deg,#eef4ff,#f7fbff);border-radius:18px;padding:30px;display:grid;gap:14px}
-.sa-row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 3px 12px rgba(79,124,255,.07)}
-.sa-row .si{font-size:20px}
-.sa-row b{font-size:14px;color:#2b3a67;display:block}
-.sa-row span{font-size:12px;color:#9aa3b8}
+/* 安全清单 */
+.checks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.checks li{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink-2);line-height:1.7}
+.checks .ck{flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--ink);color:#fff;
+  font-size:10px;display:grid;place-items:center;font-weight:700}
 
-/* FAQ */
-.faq{max-width:760px;margin:0 auto;display:grid;gap:14px}
-.faq details{background:#fff;border:1px solid #eef2ff;border-radius:16px;padding:0 22px;box-shadow:0 3px 14px rgba(79,124,255,.06)}
-.faq summary{cursor:pointer;font-size:15px;color:#2b3a67;font-weight:600;padding:18px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.faq summary::after{content:"+";color:#4f7cff;font-size:20px;font-weight:700}
-.faq details[open] summary::after{content:"−"}
-.faq details p{font-size:14px;color:#55607a;line-height:1.8;padding-bottom:18px}
+/* 常见问题：压掉全站卡片化的 FAQ，恢复细线列表 */
+.faq{border-top:1px solid var(--line)}
+.faq details{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;box-shadow:none!important;padding:0!important}	
+.faq summary{list-style:none;cursor:pointer;padding:17px 34px 17px 0!important;position:relative;font-size:15px;font-weight:600;color:var(--ink);transition:color .16s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  font-size:18px;font-weight:400;color:var(--ink-3);transition:transform .18s,color .18s}
+.faq details[open] summary::after{content:"–";color:var(--ink)}
+.faq summary:hover{color:#000}
+.faq p{margin:0!important;padding:0 34px 20px 0!important;font-size:14px;line-height:1.85;color:var(--ink-2);max-width:36em}
 
-/* 底部 CTA */
-.cta-band{margin:40px 0 50px;background:linear-gradient(135deg,#4f7cff,#6ec3ff);border-radius:26px;padding:46px 30px;text-align:center;color:#fff;box-shadow:0 18px 44px rgba(79,124,255,.3)}
-.cta-band h2{font-size:28px;margin-bottom:12px}
-.cta-band p{opacity:.9;font-size:15px;margin-bottom:26px}
-.cta-band .btn-primary{background:#fff;color:#4f7cff;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+/* 收尾：黑色横条 */
+.band{background:var(--ink);border-radius:16px;padding:44px 40px;margin-bottom:56px}
+.band h2{margin:0 0 10px;font-size:24px;line-height:1.3;letter-spacing:-.03em;font-weight:800;color:#fff}
+.band p{margin:0 0 26px;font-size:14.5px;line-height:1.75;color:rgba(255,255,255,.7)}
+.band a{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:8px;background:#fff;color:var(--ink);
+  font-size:14.5px;font-weight:600;text-decoration:none;transition:background-color .16s,transform .09s}
+.band a:hover{background:#F1F1ED}
+.band a:active{transform:translateY(1px)}
 
-footer{padding:26px 0 34px;text-align:center;color:#8b95ad;font-size:13px;border-top:1px solid #e4e9f5}
-footer a{color:#8b95ad;text-decoration:none;margin:0 8px}
-footer a:hover{color:#4f7cff}
-.copy{margin-top:8px;font-size:11px;white-space:nowrap;opacity:.85}
+footer{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);padding:24px 0 30px;font-size:12.5px;color:var(--ink-3)}
+footer .links{display:flex;gap:18px;flex-wrap:wrap}
+footer a{color:var(--ink-3);text-decoration:none;transition:color .16s}
+footer a:hover{color:var(--ink)}
 
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr;gap:28px;padding:30px 0 20px}
-  .hero h1{font-size:31px}
-  .cards,.steps,.stats{grid-template-columns:1fr}
-  .split{grid-template-columns:1fr;padding:28px 22px}
-  .nav-links a:not(.nav-login){display:none}
+/* 入场：只做一次，引导视线 */
+@keyframes v2Rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rail-top .logo,.rail .kicker,.rail h1,.rail p,.rail-bottom{animation:v2Rise .6s cubic-bezier(.22,.61,.36,1) both}
+.rail .kicker{animation-delay:.03s}
+.rail h1{animation-delay:.08s}
+.rail p{animation-delay:.14s}
+.rail-bottom{animation-delay:.2s}
+
+/* ---------- 移动端：竖栏回到顶部 ---------- */
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:relative;height:auto;padding:36px 22px 30px;border-right:0;border-bottom:1px solid var(--line)}
+  .rail-top .logo{height:32px;margin-bottom:28px}
+  .rail h1{font-size:32px}
+  .rail-bottom{margin-top:28px}
+  .flow{padding:40px 22px 0}
+  .sec{margin-bottom:64px}
+  .sec-head{grid-template-columns:36px 1fr}
+  .sec-head h2{font-size:22px}
+  .feat li{grid-template-columns:36px 1fr;margin:0 -10px;padding-left:10px}
+  .steps{grid-template-columns:1fr;gap:22px}
+  .band{padding:32px 24px;border-radius:14px}
+  footer{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261226c">
 </head>
 <body>
 <div class="wrap">
 
-  <header class="nav">
-    <a class="brand" href="index.html">
-      <div class="logo"><img src="logo-full.png?v=20261222" alt="mtydream 共享云盘"></div>
-      <h2>共享云盘</h2>
-    </a>
-    <nav class="nav-links">
-      <a href="#features">功能</a>
-      <a href="#steps">流程</a>
-      <a href="about.html">关于我们</a>
-      <a href="login.html" class="nav-login">登录</a>
-    </nav>
-  </header>
-
-  <section class="hero">
-    <div>
-      <span class="tag">☁️ 安全 · 便捷 · 多端同步</span>
+  <aside class="rail">
+    <div class="rail-top">
+      <img class="logo" src="logo-full-alpha.png" alt="Mtydream">
+      <div class="kicker">Personal Cloud · 个人云盘</div>
       <h1>把文件存进云端<br>随时存取、<em>一键分享</em></h1>
-      <p class="sub">mtydream 共享云盘是轻量化的个人文件存储与分享平台，支持上传下载、链接分享、提取码与时效控制，账号加密，文件私密可靠。无论电脑还是手机，资料随身存取。</p>
-      <div class="cta">
-        <a class="btn-primary" href="home.html">免费开始</a>
-        <a class="btn-ghost" href="register.html">注册账号</a>
-      </div>
+      <p>轻量化的个人文件存储与分享平台：上传下载、链接分享、提取码与时效控制。文件只属于你，以及你愿意分享的那个人。</p>
     </div>
+    <div class="rail-bottom">
+      <a class="btn-primary" href="home.html">免费开始</a>
+      <div class="rail-links">
+        <a href="login.html">已有账号，登录</a>
+        <a href="register.html">注册账号</a>
+      </div>
+      <div class="rail-meta">© 2026 mtydream cloud · V2.3.0</div>
+    </div>
+  </aside>
 
-    <img class="hero-banner" src="banner.jpg?v=20261222" alt="mtydream 云端存储 · 多端同步 · 安全加密">
-    <div class="preview" aria-label="网盘界面预览">
-      <div class="preview-bar">
-        <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-        <span class="title">mtydream 云盘 · 文件管理</span>
-      </div>
-      <div class="preview-body">
-        <div class="pv-row">
-          <div class="pv-icon">📄</div>
-          <div class="pv-meta"><b>项目资料.pdf</b><span>2.4 MB · 刚刚上传</span></div>
-          <span class="pv-tag">已同步</span>
-        </div>
-        <div class="pv-row">
-          <div class="pv-icon">🖼️</div>
-          <div class="pv-meta"><b>截图合集.png</b><span>860 KB · 今天</span></div>
-          <span class="pv-tag">已同步</span>
-        </div>
-        <div class="pv-row">
-          <div class="pv-icon">🎬</div>
-          <div class="pv-meta"><b>演示视频.mp4</b><span>18.6 MB · 昨天</span></div>
-          <span class="pv-tag">已分享</span>
-        </div>
-        <div class="pv-upload">📦 点击或拖拽文件到此处上传</div>
-      </div>
-    </div>
-  </section>
+  <main class="flow">
 
-  <section class="stats">
-    <div class="stat"><div class="si">🔒</div><b>安全加密</b><span>密码加盐 · 人机验证</span></div>
-    <div class="stat"><div class="si">📱</div><b>多端访问</b><span>电脑手机随时可用</span></div>
-    <div class="stat"><div class="si">🔗</div><b>链接分享</b><span>提取码 · 时效可控</span></div>
-    <div class="stat"><div class="si">🗂️</div><b>文件管理</b><span>上传下载 · 分类查看</span></div>
-  </section>
+    <section class="sec">
+      <div class="sec-head">
+        <span class="num">01</span>
+        <h2>能做什么</h2>
+        <p>六件事，覆盖从存到分享的完整流程，不需要额外的工具或配置。</p>
+      </div>
+      <ul class="feat">
+        <li><span class="n">01</span><div><h3>云端存储</h3><p>文件保存在云端，不再受设备限制，换电脑、换手机都能接着用。</p></div></li>
+        <li><span class="n">02</span><div><h3>链接分享</h3><p>为单个文件生成分享链接，按需设置下载上限，发给对方即可打开。</p></div></li>
+        <li><span class="n">03</span><div><h3>提取码与时效</h3><p>分享可加提取码与有效期，到期自动失效，避免资料长期外露。</p></div></li>
+        <li><span class="n">04</span><div><h3>账号加密</h3><p>密码加盐加密存储，配合人机验证，账号与文件都不外泄。</p></div></li>
+        <li><span class="n">05</span><div><h3>多端一致</h3><p>手机浏览器、电脑网页登录同一个账号，看到的始终是同一份文件。</p></div></li>
+        <li><span class="n">06</span><div><h3>文件管理</h3><p>上传、下载、重命名、删除；误删先进回收站，确认后再彻底清理。</p></div></li>
+      </ul>
+    </section>
 
-  <section class="section" id="features">
-    <div class="sec-head">
-      <div class="be">核心功能</div>
-      <h2>一个够用、好用的云盘</h2>
-      <p>从存储到分享，覆盖个人文件管理的日常场景</p>
-    </div>
-    <div class="cards">
-      <div class="card">
-        <div class="ci">☁️</div>
-        <h3>云端存储</h3>
-        <p>文件保存在云端，多端随时访问，不再受设备限制，资料随身存取。</p>
+    <section class="sec">
+      <div class="sec-head">
+        <span class="num">02</span>
+        <h2>怎么开始</h2>
+        <p>三步，几分钟。没有复杂配置，注册后立刻可用。</p>
       </div>
-      <div class="card">
-        <div class="ci">🔗</div>
-        <h3>链接分享</h3>
-        <p>生成分享链接，按需设置下载上限，把资料发给朋友或同事，简单直接。</p>
+      <div class="steps">
+        <div><div class="no">01</div><h3>注册并登录</h3><p>填写用户名与邮箱，验证通过后云端空间随即开通。</p></div>
+        <div><div class="no">02</div><h3>上传文件</h3><p>把文档、图片、视频拖进网盘，自动保存，随时可下载。</p></div>
+        <div><div class="no">03</div><h3>生成分享链接</h3><p>选文件、设提取码与有效期，复制链接发给对方。</p></div>
       </div>
-      <div class="card">
-        <div class="ci">🔒</div>
-        <h3>账号加密</h3>
-        <p>密码加盐加密存储，配合人机验证，文件与账号私密可靠。</p>
-      </div>
-      <div class="card">
-        <div class="ci">🔑</div>
-        <h3>提取码与时效</h3>
-        <p>分享链接可设置提取码与有效期，到期自动失效，避免资料长期外露。</p>
-      </div>
-      <div class="card">
-        <div class="ci">📱</div>
-        <h3>多端同步</h3>
-        <p>手机浏览器、电脑网页均可登录查看，文件在云端保持一致，切换无缝。</p>
-      </div>
-      <div class="card">
-        <div class="ci">🗂️</div>
-        <h3>文件管理</h3>
-        <p>支持上传、下载、重命名与删除，误删文件进入回收站，资料条理清晰。</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="steps">
-    <div class="sec-head">
-      <div class="be">三步上手</div>
-      <h2>几分钟，把文件分享出去</h2>
-      <p>无需复杂配置，注册登录后即可开始使用</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="no">1</div>
-        <h3>注册并登录</h3>
-        <p>填写用户名与邮箱，验证通过后即可登录，属于你的云端空间随即开通。</p>
+    <section class="sec">
+      <div class="sec-head">
+        <span class="num">03</span>
+        <h2>隐私怎么保</h2>
+        <p>从登录到分享，每一步都有对应的防护，不是写在宣传语里而已。</p>
       </div>
-      <div class="step">
-        <div class="no">2</div>
-        <h3>上传文件</h3>
-        <p>把文档、图片、视频等文件拖入网盘，云端自动保存，随时可以下载查看。</p>
-      </div>
-      <div class="step">
-        <div class="no">3</div>
-        <h3>生成分享链接</h3>
-        <p>为文件生成带提取码的分享链接，设置有效期与下载上限，复制发给对方即可。</p>
-      </div>
-    </div>
-  </section>
+      <ul class="checks">
+        <li><span class="ck">✓</span>密码加盐加密存储，数据库里看不到明文</li>
+        <li><span class="ck">✓</span>登录、注册经过人机验证，拦截机器批量操作</li>
+        <li><span class="ck">✓</span>分享链接只对应选中文件，对方无法浏览你的目录</li>
+        <li><span class="ck">✓</span>误删文件进入回收站，可找回后再确认清理</li>
+      </ul>
+    </section>
 
-  <section class="section">
-    <div class="split">
-      <div>
-        <h3>把隐私和安全感留在云端</h3>
-        <p>从登录到分享，每一步都做了防护设计，让文件只属于你和你愿意分享的人。</p>
-        <ul>
-          <li><span class="ck">✓</span>密码加盐加密存储，不明文落库</li>
-          <li><span class="ck">✓</span>登录、注册均经过人机验证，拦截机器批量操作</li>
-          <li><span class="ck">✓</span>分享链接可设提取码、有效期，到期自动失效</li>
-          <li><span class="ck">✓</span>误删文件进入回收站，可找回再清理</li>
-        </ul>
+    <section class="sec">
+      <div class="sec-head">
+        <span class="num">04</span>
+        <h2>常见问题</h2>
       </div>
-      <div class="split-art">
-        <div class="sa-row"><span class="si">🛡️</span><div><b>安全防护</b><span>账号与文件双重保护</span></div></div>
-        <div class="sa-row"><span class="si">⚡</span><div><b>快速存取</b><span>上传下载流畅稳定</span></div></div>
-        <div class="sa-row"><span class="si">🔄</span><div><b>多端一致</b><span>云端数据实时同步</span></div></div>
+      <div class="faq">
+        <details><summary>注册需要收费吗？</summary><p>注册和基础存储免费，填写用户名与邮箱即可开通，无需付费就能上传、下载和分享文件。</p></details>
+        <details><summary>别人点开分享链接，能看到我的其他文件吗？</summary><p>不能。链接只对应你选中的单个文件，对方只能访问该文件，无法浏览你的网盘目录。</p></details>
+        <details><summary>分享可以设置有效期和提取码吗？</summary><p>可以。生成分享时配置提取码与有效期，到期自动失效，也能限制下载次数。</p></details>
+        <details><summary>误删的文件还能找回吗？</summary><p>删除后的文件先进入回收站，可在站内查看并恢复；确认不需要再从回收站彻底清理。</p></details>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="sec-head">
-      <div class="be">常见问题</div>
-      <h2>你可能想知道</h2>
-    </div>
-    <div class="faq">
-      <details>
-        <summary>注册需要收费吗？</summary>
-        <p>注册和基础存储使用免费，填写用户名与邮箱即可开通账号，无需付费即可上传、下载和分享文件。</p>
-      </details>
-      <details>
-        <summary>分享出去的链接别人能看到我的其他文件吗？</summary>
-        <p>不能。分享链接只对应你选中的单个文件，对方只能访问该文件，无法浏览你的网盘目录和其他资料。</p>
-      </details>
-      <details>
-        <summary>分享链接可以设置有效期和提取码吗？</summary>
-        <p>可以。生成分享时可配置提取码与有效期，链接到期后自动失效，也可按需限制下载次数，分享更安心。</p>
-      </details>
-      <details>
-        <summary>误删的文件还能找回吗？</summary>
-        <p>删除后的文件会先进入回收站，可在站内查看并恢复；确认无需保留后再从回收站彻底清理。</p>
-      </details>
-    </div>
-  </section>
+    <section class="band">
+      <h2>准备好放第一个文件了吗</h2>
+      <p>零门槛进入，注册后几分钟就能完成一次分享。</p>
+      <a href="home.html">免费开始</a>
+    </section>
 
-  <section class="cta-band">
-    <h2>准备好开始使用了吗？</h2>
-    <p>零门槛进入，上传你的第一个文件，几分钟即可完成分享。</p>
-    <a class="btn-primary" href="home.html">免费开始</a>
-  </section>
+    <footer>
+      <div class="links">
+        <a href="about.html">关于我们</a>
+        <a href="support.html">客服支持</a>
+        <a href="useragreement.html">用户协议</a>
+        <a href="privacy.html">隐私协议</a>
+      </div>
+      <div>mtydream 共享云盘 · 你的数据只属于你</div>
+    </footer>
 
-  <footer>
-    <p>
-      <a href="about.html">关于我们</a>
-      <a href="support.html">客服支持</a>
-      <a href="useragreement.html">用户协议</a>
-      <a href="privacy.html">隐私协议</a>
-    </p>
-    <div class="copy">© 2026 mtydream网盘 · mtydream cloud 版权所有 · V2.2.3</div>
-  </footer>
+  </main>
 </div>
-<script>/* 在线心跳：让后台「在线用户」统计准确 */
-(function(){function ping(){try{fetch('api_file.php?act=ping&t='+Date.now(),{cache:'no-store'}).catch(function(){})}catch(e){}}setTimeout(ping,3000);setInterval(ping,90000);})();
-</script>
 </body>
 </html>
