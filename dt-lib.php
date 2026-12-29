@@ -126,20 +126,25 @@ function dt_send(array $cfg, array $payload, $timeout = 8) {
     $resp = '';
 
     if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $body,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json;charset=utf-8'],
-            CURLOPT_TIMEOUT        => $timeout,
-            CURLOPT_CONNECTTIMEOUT => 4,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
-        ]);
-        $resp = curl_exec($ch);
-        if ($resp === false) $out['errmsg'] = '网络错误：' . curl_error($ch);
-        curl_close($ch);
+        /* 主机出网 DNS 偶尔超时，失败后自动重试，避免日志漏推 */
+        for ($try = 0; $try < 3; $try++) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $body,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER     => ['Content-Type: application/json;charset=utf-8'],
+                CURLOPT_TIMEOUT        => $timeout,
+                CURLOPT_CONNECTTIMEOUT => 4,
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_SSL_VERIFYHOST => false,
+            ]);
+            $resp = curl_exec($ch);
+            if ($resp !== false) { curl_close($ch); break; }
+            $out['errmsg'] = '网络错误：' . curl_error($ch);
+            curl_close($ch);
+            if ($try < 2) usleep(300000);
+        }
     } else {
         $ctx = stream_context_create(['http' => [
             'method'  => 'POST',
